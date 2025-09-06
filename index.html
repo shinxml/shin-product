@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shin Store — Produk Digital</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+  <style>
+    :root{
+      --bg-color: #0f172a;
+      --card-bg-color: #1e293b;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --accent-blue: #3b82f6;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      line-height:1.5;
+    }
+    .wrap{max-width:500px;margin:0 auto;padding:20px}
+    .hidden{display: none !important;}
+    
+    /* Header / Profile */
+    header{ display: flex; flex-direction: column; gap: 16px; }
+    .profile-main{ display: flex; align-items: center; gap: 16px; }
+    .avatar{width:70px;height:70px;border-radius:50%;overflow:hidden; flex-shrink: 0;}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .brand h1{ margin:0; font-size:20px; font-weight:700; display: flex; align-items: center; gap: 6px; }
+    .brand h1 .verified-badge{ color: var(--accent-blue); font-size: 20px; }
+    .brand p{margin:2px 0 0;color:var(--text-secondary);font-size:14px}
+    .profile-actions{margin-left:auto; cursor: pointer;}
+    .profile-actions .material-symbols-outlined{color: var(--text-secondary); font-weight: bold; transition: transform 0.3s ease;}
+    .profile-actions.expanded .material-symbols-outlined{transform: rotate(180deg);}
+    .profile-stats{ display: flex; justify-content: space-around; text-align: center; padding-top: 16px; }
+    .stat-item .value{font-size: 16px; font-weight: 700;}
+    .stat-item .label{font-size: 12px; color: var(--text-secondary);}
+
+    /* Contact Info Section */
+    .contact-info {
+        padding: 0;
+        border-top: 1px solid var(--border-color);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.5s ease-out;
+    }
+    .contact-info.expanded {
+        max-height: 500px;
+        transition: max-height 0.5s ease-in;
+    }
+    .contact-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 0;
+        gap: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .contact-item:last-child { border-bottom: none; }
+    .contact-item .icon { color: var(--text-secondary); }
+    .contact-item .text { flex-grow: 1; font-size: 14px; }
+    .contact-item .btn-action {
+        font-size: 12px; font-weight: 600; padding: 6px 10px;
+        border-radius: 6px; border: 1px solid var(--border-color);
+        background: none; color: var(--text-primary); cursor: pointer;
+    }
+
+    /* Tabs Navigation */
+    .tabs{ display: flex; gap: 20px; margin-top: 24px; border-bottom: 1px solid var(--border-color); }
+    .tab-item{ padding: 8px 4px; border: none; background: none; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .tab-item.active{ color: var(--text-primary); border-bottom: 2px solid var(--accent-blue); }
+
+    /* Controls */
+    .controls{margin-top:20px}
+    .search{ width: 100%; padding:12px 16px; border-radius:12px; background: var(--card-bg-color); border:1px solid var(--border-color); color:#fff; font-size: 14px; }
+    .search::placeholder{color: var(--text-secondary);}
+
+    /* Product Grid */
+    .grid{ margin-top:22px; display:grid; grid-template-columns: 1fr; gap:18px }
+    .card{ background-color: var(--card-bg-color); border:1px solid var(--border-color); border-radius:14px; overflow: hidden; }
+    .thumb{ height:160px; position: relative; overflow:hidden; }
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .thumb .tag{ position: absolute; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .tag-populer{ top: 10px; left: 10px; background-color: var(--accent-blue); color: white;}
+    .tag-price{ top: 10px; right: 10px; background-color: rgba(0,0,0,0.6); color: white; border: 1px solid rgba(255,255,255,0.2); }
+    .tag-category{ bottom: 10px; left: 10px; background-color: rgba(0,0,0,0.6); color: white; border: 1px solid rgba(255,255,255,0.2); }
+    .card-body{ padding: 16px; }
+    .title{font-weight:700;font-size:16px;margin:0}
+    .desc{color:var(--text-secondary);font-size:13px;margin-top:6px}
+    .card-footer{ margin-top: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card-stats{ display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+    .card-stats .material-symbols-outlined{ font-size: 18px; color: #facc15; }
+    .card-stats .cart-icon{ color: var(--text-secondary); }
+    .btn-detail{ background: var(--accent-blue); border:none; padding: 8px 16px; border-radius:8px; color:white; font-weight:600; cursor:pointer; font-size: 13px; }
+
+    /* Testimonials Section */
+    .testimonials-header { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+    .testimonials-header h2 { font-size: 16px; margin: 0; }
+    .btn-filter { background: var(--card-bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;}
+    .testimonial-card { background-color: var(--card-bg-color); border-radius: 12px; padding: 16px; margin-top: 16px; }
+    .testimonial-card-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .testimonial-user { display: flex; align-items: center; gap: 10px; }
+    .testimonial-avatar { width: 40px; height: 40px; border-radius: 50%; background: #475569; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; text-align: center; color: var(--bg-color); overflow: hidden; }
+    .testimonial-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-info .name { font-weight: 600; font-size: 14px; }
+    .user-info .date { font-size: 12px; color: var(--text-secondary); }
+    .star-rating .material-symbols-outlined { font-size: 18px; color: #facc15; }
+    .testimonial-body { margin-top: 12px; }
+    .testimonial-body .product-name { font-weight: 700; font-size: 15px; }
+    .testimonial-body .comment { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+    .testimonial-body img { width: 100%; border-radius: 8px; margin-top: 12px; max-height: 400px; object-fit: contain; }
+    .fab { position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px; background: var(--accent-blue); color: white; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; z-index: 100; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-content { background: var(--card-bg-color); padding: 24px; border-radius: 16px; width: 90%; max-width: 450px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-header h2 { margin: 0; font-size: 18px; }
+    .modal-header .close-btn { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; }
+    .faq-item, .form-group { margin-top: 16px; }
+    .faq-item h3 { font-size: 15px; margin: 0 0 4px 0; }
+    .faq-item p { font-size: 13px; color: var(--text-secondary); margin: 0; }
+    
+    /* Form Styles */
+    .form-group label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%; background: var(--bg-color); border: 1px solid var(--border-color);
+        border-radius: 8px; padding: 10px; color: var(--text-primary); font-size: 14px;
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .btn-submit { width: 100%; background: var(--accent-blue); border: none; padding: 12px; border-radius: 8px; color: white; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 20px; }
+
+
+    /* Footer */
+    footer{margin-top:28px;color:var(--text-secondary);text-align:center;font-size:13px;padding-bottom:40px}
+    .info-toko-link { color: var(--accent-blue); text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="profile-main">
+        <div class="avatar"><img src="https://files.cloudkuimages.guru/images/imaL57R6.jpg" alt="Foto Profil"></div>
+        <div class="brand">
+          <h1>Shin Store<span class="material-symbols-outlined verified-badge">verified</span></h1>
+          <p>@shin.id</p>
+        </div>
+        <div class="profile-actions" id="profileActions">
+            <span class="material-symbols-outlined">expand_more</span>
+        </div>
+      </div>
+      <div class="contact-info" id="contactInfo">
+        <div class="contact-item">
+            <span class="material-symbols-outlined icon">mail</span>
+            <span class="text" id="email-text">shinnxml74@gmail.com</span>
+            <button class="btn-action" onclick="copyToClipboard('email-text')">Copy</button>
+        </div>
+        <div class="contact-item">
+            <span class="material-symbols-outlined icon">call</span>
+            <span class="text" id="wa-text">+62 895-3717-62070</span>
+            <button class="btn-action" onclick="copyToClipboard('wa-text')">Copy</button>
+        </div>
+        <div class="contact-item">
+            <span class="material-symbols-outlined icon">send</span>
+            <span class="text" id="telegram-text">@shintamvan</span>
+            <button class="btn-action" onclick="copyToClipboard('telegram-text')">Copy</button>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="stat-item"> <div class="value" id="productCount">24</div> <div class="label">Produk</div> </div>
+        <div class="stat-item"> <div class="value">18+</div> <div class="label">Terjual</div> </div>
+        <div class="stat-item"> <div class="value">4.8</div> <div class="label">Rating</div> </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab-item active" data-tab="produk">Produk Kami</button>
+        <button class="tab-item" data-tab="testimoni">Testimoni Pelanggan</button>
+    </nav>
+
+    <div id="produkContent">
+        <div class="controls"> <input id="search" class="search" placeholder="Cari produk..."> </div>
+        <section id="productGrid" class="grid"></section>
+    </div>
+
+    <div id="testimoniContent" class="hidden">
+        <div class="testimonials-header">
+            <h2>Testimoni Pelanggan</h2>
+            <button class="btn-filter"><span class="material-symbols-outlined">filter_list</span> Filter</button>
+        </div>
+        <section id="testimonialsGrid"></section>
+        <button class="fab" id="addTestimonialBtn">+</button>
+    </div>
+
+    <footer>
+        <p>© <span id="year"></span> Shin Cloud — All rights reserved</p>
+        <p><a id="openInfoModalBtn" class="info-toko-link">Informasi Toko</a></p>
+    </footer>
+  </div>
+
+  <div id="infoModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Informasi Toko</h2>
+            <button class="close-btn" data-target="infoModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="faq-item"> <h3>Bagaimana cara memesan produk?</h3> <p>Anda bisa langsung menghubungi kami melalui WhatsApp atau Telegram yang tertera di halaman profil...</p> </div>
+            <div class="faq-item"> <h3>Apa metode pembayaran yang tersedia?</h3> <p>Kami menerima pembayaran melalui transfer bank (BCA, BRI, Mandiri), E-wallet (Dana, OVO, Gopay)...</p> </div>
+            <div class="faq-item"> <h3>Berapa lama waktu pengerjaan?</h3> <p>Waktu pengerjaan bervariasi tergantung produk dan kompleksitas.</p> </div>
+        </div>
+    </div>
+  </div>
+
+  <div id="testimonialModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Buat Testimoni Baru</h2>
+            <button class="close-btn" data-target="testimonialModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="testimonialForm">
+                <div class="form-group">
+                    <label for="customerName">Nama Anda</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerProfilePic">Foto Profil Anda (Opsional)</label>
+                    <input type="file" id="customerProfilePic" accept="image/*">
+                </div>
+                 <div class="form-group">
+                    <label for="productName">Produk yang Dibeli</label>
+                    <select id="productName" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="rating">Rating</label>
+                    <select id="rating" required>
+                        <option value="5">★★★★★ (Luar Biasa)</option>
+                        <option value="4">★★★★☆ (Bagus)</option>
+                        <option value="3">★★★☆☆ (Cukup)</option>
+                        <option value="2">★★☆☆☆ (Kurang)</option>
+                        <option value="1">★☆☆☆☆ (Buruk)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="comment">Pendapat Anda</label>
+                    <textarea id="comment" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="testimonialImage">Upload Bukti (Gambar)</label>
+                    <input type="file" id="testimonialImage" accept="image/*" required>
+                </div>
+                <button type="submit" class="btn-submit">Kirim Testimoni</button>
+            </form>
+        </div>
+    </div>
+  </div>
+
+
+  <script>
+    // DATA
+    const PRODUCTS = [
+        { id: 'alight-motion-private', name: 'Alight Motion Premium', desc: '1 Tahun Akun Private.', price: 20000, category: 'Editing', img: 'https://files.cloudkuimages.guru/images/c1xzDqH2.jpg', rating: 4.9, sales: '15+', isPopular: true },
+        { id: 'alight-motion-sharing', name: 'Alight Motion Premium', desc: '1 Tahun Akun Sharing.', price: 10000, category: 'Editing', img: 'https://files.cloudkuimages.guru/images/c1xzDqH2.jpg', rating: 3.5, sales: '2+', isPopular: true },
+        { id: 'apple-music-invite', name: 'Apple Music', desc: '1 Bulan Invite', price: 10000, category: 'Music', img: 'https://files.cloudkuimages.guru/images/ytmJ4h28.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'apple-music-famhead', name: 'Apple Music', desc: '1 Bulan Famhead', price: 18000, category: 'Music', img: 'https://files.cloudkuimages.guru/images/ytmJ4h28.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'blackbox-ai', name: 'Blackbox AI', desc: '3 Bulan Akun Private || Menggunakan Email Dari Admin', price: 25000, category: 'AI', img: 'https://files.cloudkuimages.guru/images/tZkri7EJ.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'bstation-1mo-sharing', name: 'Bstation Premium', desc: '1 Bulan Akun Sharing ', price: 8000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/OoWlCdwp.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'bstation-3mo-sharing', name: 'Bstation Premium', desc: '3 Bulan Akun Sharing', price: 12000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/OoWlCdwp.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'bstation-1yr-sharing', name: 'Bstation Premium', desc: '1 Tahun Akun Sharing', price: 20000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/OoWlCdwp.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'camscanner-1mo-sharing', name: 'Camscanner Pro', desc: '1 Bulan Akun Sharing || Menggunakan Email Dari Admin', price: 10000, category: 'Productivity', img: 'https://files.cloudkuimages.guru/images/gPh6zQru.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'camscanner-1mo-private', name: 'Camscanner Pro', desc: '1 Bulan Akun Private || Menggunakan Email Dari Admin', price: 15000, category: 'Productivity', img: 'https://files.cloudkuimages.guru/images/gPh6zQru.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'camscanner-plus', name: 'Camscanner+', desc: 'Berdurasi Lifetime || Ios Only', price: 20000, category: 'Productivity', img: 'https://files.cloudkuimages.guru/images/gPh6zQru.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'capcut-1mo-sharing', name: 'Capcut Pro', desc: '1 Bulan Akun Sharing', price: 10000, category: 'Editing', img: 'https://files.cloudkuimages.guru/images/GPp28jA7.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'capcut-1wk-private', name: 'Capcut Pro', desc: '1 Minggu Akun Private', price: 7000, category: 'Editing', img: 'https://files.cloudkuimages.guru/images/GPp28jA7.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'capcut-1mo-private-w-garansi', name: 'Capcut Pro', desc: '1 Bulan Akun Private || Bergaransi 1 Minggu', price: 25000, category: 'Editing', img: 'https://files.cloudkuimages.guru/images/GPp28jA7.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'chatgpt-1mo-sharing', name: 'ChatGPT', desc: '1 Bulan Akun Sharing', price: 30000, category: 'AI', img: 'https://files.cloudkuimages.guru/images/nNzSgG3J.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'chatgpt-1mo-invite', name: 'ChatGPT', desc: '1 Bulan Invite', price: 35000, category: 'AI', img: 'https://files.cloudkuimages.guru/images/nNzSgG3J.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'crunchyroll-1mo-sharing', name: 'Crunchyroll', desc: '1 Bulan Akun Sharing', price: 15000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/ewJUP1fC.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'crunchyroll-1mo-private', name: 'Crunchyroll', desc: '1 Bulan Akun Private', price: 20000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/ewJUP1fC.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'dazz-cam-pro', name: 'Dazz Cam Pro', desc: 'Berdurasi Lifetime || Bergaransi 1 Tahun || Ios Only', price: 10000, category: 'Fotografi', img: 'https://files.cloudkuimages.guru/images/hznS396H.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'deepl-1mo-private-no-garansi', name: 'DeepL', desc: '1 Bulan || Private || Invite || No Garansi', price: 10000, category: 'AI', img: 'https://files.cloudkuimages.guru/images/gXQKzMJr.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'deepl-1mo-private-full-garansi', name: 'DeepL', desc: '1 Bulan || Private || Invite || Full Garansi', price: 20000, category: 'AI', img: 'https://files.cloudkuimages.guru/images/gXQKzMJr.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'disney-plus-1mo-sharing-6u', name: 'Disney', desc: '1 Bulan Akun Sharing 6u', price: 30000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/tb1qlrD5.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'disney-plus-1mo-sharing-3u-anlim', name: 'Disney', desc: '1 Bulan Akun Sharing 3u Anlim', price: 50000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/tb1qlrD5.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'drakorid', name: 'Drakorid', desc: '1 Bulan Akun Sharing', price: 28000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/8dhtZsTY.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'dramabox', name: 'Dramabox', desc: '1 Bulan Akun Sharing', price: 20000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/tzUylJvd.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'express-vpn-1wk-private', name: 'Express VPN', desc: '1 Minggu Akun Private', price: 8000, category: 'VPN', img: 'https://files.cloudkuimages.guru/images/HK5O0GRC.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'express-vpn-1mo-private', name: 'Express VPN', desc: '1 Bulan Akun Private', price: 25000, category: 'VPN', img: 'https://files.cloudkuimages.guru/images/HK5O0GRC.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'fizzo', name: 'Fizzo', desc: '1 Bulan Akun Sharing', price: 10000, category: 'eReader', img: 'https://files.cloudkuimages.guru/images/d3H6Thbe.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'gemini-ai', name: 'Gemini AI', desc: '1 Bulan Akun Private || Menggunakan Akun Dari Admin', price: 35000, category: 'AI', img: 'https://files.cloudkuimages.guru/images/0ibOxBms.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'grammarly-1mo-sharing', name: 'Grammarly', desc: '1 Bulan Akun Sharing', price: 15000, category: 'Education', img: 'https://files.cloudkuimages.guru/images/tTuRm2np.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'grammarly-1mo-private', name: 'Grammarly', desc: '1 Bulan Akun Private', price: 50000, category: 'Education', img: 'https://files.cloudkuimages.guru/images/tTuRm2np.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'hbo-max-1mo-sharing', name: 'HBO MAX', desc: '1 Bulan Akun Sharing', price: 35000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/alrBsI7U.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'hbo-max-1mo-private', name: 'HBO MAX', desc: '1 Bulan Akun Private', price: 85000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/alrBsI7U.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'ibis-paint', name: 'Ibis Paint', desc: 'Berdurasi Selama 1 Tahun || Premium Membership', price: 25000, category: 'Editing', img: 'https://files.cloudkuimages.guru/images/Tyv8l4Sj.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'iqiyi-1mo-sharing', name: 'Iqiyi', desc: '1 Bulan Akun Sharing', price: 10000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/PUxKTeG7.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'iqiyi-1mo-sharing-anlim', name: 'Iqiyi', desc: '1 Bulan Akun Sharing || Anti Limit', price: 20000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/PUxKTeG7.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'iqiyi-1yr-sharing', name: 'Iqiyi', desc: '1 Tahun Akun Sharing', price: 25000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/PUxKTeG7.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'iqiyi-1mo-private', name: 'Iqiyi', desc: '1 Bulan Akun Private', price: 35000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/PUxKTeG7.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'loklok-1mo-sharing-3u', name: 'Loklok', desc: '1 Bulan Akun Sharing || 3u basic', price: 20000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/aBZGUWcQ.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'loklok-1mo-sharing-4u', name: 'Loklok', desc: '1 Bulan Akun Sharing || 4u standar', price: 25000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/aBZGUWcQ.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'wattpad', name: 'Wattpad', desc: '1 Bulan Akun Sharing', price: 10000, category: 'eReader', img: 'https://files.cloudkuimages.guru/images/dgFsxP3v.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'wet-tv-1mo-sharing', name: 'Wetv', desc: '1 Bulan Akun Sharing', price: 10000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/WDSRH4t5.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'wet-tv-1mo-private', name: 'Wetv', desc: '1 Bulan Akun Private', price: 30000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/WDSRH4t5.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'spotify-1mo', name: 'Spotify', desc: '1 Bulan Akun || Menggunakan Akun Sendiri Atau Akun Toko', price: 20000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/cGxr6qIj.jpg', rating: 0, sales: '0', isPopular: false },
+        { id: 'spotify-2mo', name: 'Spotify', desc: '2 Bulan Akun || Menggunakan Akun Sendiri Atau Akun Toko', price: 35000, category: 'Streaming', img: 'https://files.cloudkuimages.guru/images/cGxr6qIj.jpg', rating: 0, sales: '0', isPopular: false },
+    ];
+
+    // Data testimoni awal (digunakan jika localStorage kosong)
+    const DEFAULT_TESTIMONIALS = [
+      {
+        id: 'testi1',
+        userName: 'A**n',
+        userAvatarUrl: 'https://files.cloudkuimages.guru/images/uHhY7lT4.jpg',
+        date: '12-07-2025',
+        rating: 5,
+        productName: 'Alight Motion Premium - 1 Tahun Akun Private.',
+        comment: 'Sangat bagus, respon penjual cepat & ramah.',
+        imageUrl: null
+      },
+      {
+        id: 'testi2',
+        userName: 'S**l',
+        userAvatarUrl: null,
+        date: '05-07-2025',
+        rating: 4,
+        productName: 'Netflix Premium Sharing - 1 Bulan Akun Sharing.',
+        comment: 'Mantap, akun aman & lancar',
+        imageUrl: 'https://files.cloudkuimages.guru/images/g2tA3jK7.jpg'
+      }
+    ];
+
+    const PHONE_WHATSAPP = '62895371762070'; 
+    let TESTIMONIALS = []; // Inisialisasi array testimoni kosong
+
+    // ELEMENTS
+    const productGrid = document.getElementById('productGrid');
+    const searchEl = document.getElementById('search');
+    const testimonialsGrid = document.getElementById('testimonialsGrid');
+    const profileActions = document.getElementById('profileActions');
+    const contactInfo = document.getElementById('contactInfo');
+    const tabs = document.querySelectorAll('.tab-item');
+    const produkContent = document.getElementById('produkContent');
+    const testimoniContent = document.getElementById('testimoniContent');
+    const productCountEl = document.getElementById('productCount');
+    
+    // Modal Elements
+    const infoModal = document.getElementById('infoModal');
+    const testimonialModal = document.getElementById('testimonialModal');
+    const openInfoModalBtn = document.getElementById('openInfoModalBtn');
+    const addTestimonialBtn = document.getElementById('addTestimonialBtn');
+    const closeButtons = document.querySelectorAll('.close-btn');
+    const testimonialForm = document.getElementById('testimonialForm');
+    const productNameSelect = document.getElementById('productName');
+
+
+    // FUNCTIONS
+    function formatPrice(price) {
+        if (price >= 1000) return `Rp ${price / 1000}K`;
+        return `Rp ${price.toLocaleString('id-ID')}`;
+    }
+
+    function renderProducts(list) {
+      productGrid.innerHTML = '';
+      list.forEach(p => {
+        const el = document.createElement('article');
+        el.className='card';
+        let thumbTags = '';
+        if (p.isPopular) thumbTags += `<div class="tag tag-populer">Populer</div>`;
+        thumbTags += `<div class="tag tag-price">Mulai ${formatPrice(p.price)}</div>`;
+        thumbTags += `<div class="tag tag-category">${p.category}</div>`;
+        el.innerHTML = `<div class="thumb"><img src="${p.img}" alt="${p.name}">
+        ${thumbTags}</div><div class="card-body"><h2 class="title">${p.name}</h2>
+        <p class="desc">${p.desc}</p><div class="card-footer"><button class="btn-detail" data-id="${p.id}">Beli Sekarang</button>
+        <div class="card-stats"><span class="material-symbols-outlined">star</span><span>${p.rating}</span>
+        <span class="material-symbols-outlined cart-icon">shopping_cart</span><span>${p.sales}</span></div></div></div>`;
+        productGrid.appendChild(el);
+      });
+      productGrid.querySelectorAll('.btn-detail').forEach(b => {
+        b.addEventListener('click', () => {
+          const prod = PRODUCTS.find(x => x.id === b.getAttribute('data-id'));
+          if (!prod) return;
+          const text = `Halo, saya ingin membeli produk: ${prod.name} ${prod.desc}`; // Menggabungkan nama dan deskripsi
+          window.open(`https://wa.me/${PHONE_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
+        });
+      });
+    }
+
+    function renderTestimonials(list) {
+        testimonialsGrid.innerHTML = '';
+        list.forEach(t => {
+            const el = document.createElement('div');
+            el.className = 'testimonial-card';
+            
+            let avatarHtml = '';
+            if (t.userAvatarUrl) {
+                avatarHtml = `<div class="testimonial-avatar"><img src="${t.userAvatarUrl}" alt="Avatar"></div>`;
+            } else {
+                const initials = t.userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                avatarHtml = `<div class="testimonial-avatar">${initials}</div>`;
+            }
+
+            let stars = '';
+            for (let i = 0; i < 5; i++) {
+                stars += `<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' ${i < t.rating ? 1 : 0};">${'star'}</span>`;
+            }
+            el.innerHTML = `
+                <div class="testimonial-card-header">
+                    <div class="testimonial-user">
+                        ${avatarHtml}
+                        <div class="user-info">
+                            <div class="name">${t.userName}</div>
+                            <div class="date">${t.date}</div>
+                        </div>
+                    </div>
+                    <div class="star-rating">${stars}</div>
+                </div>
+                <div class="testimonial-body">
+                    <p class="product-name">${t.productName}</p>
+                    <p class="comment">${t.comment}</p>
+                    ${t.imageUrl ? `<img src="${t.imageUrl}" alt="Testimonial Image">` : ''}
+                </div>`;
+            testimonialsGrid.appendChild(el);
+        });
+    }
+
+    function applyFilters() {
+      const q = searchEl.value.toLowerCase();
+      let list = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      renderProducts(list);
+    }
+    
+    function copyToClipboard(elementId) {
+        const textToCopy = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(textToCopy).then(() => alert('Teks disalin!'));
+    }
+
+    function populateProductOptions() {
+        productNameSelect.innerHTML = '';
+        PRODUCTS.forEach(p => {
+            const option = document.createElement('option');
+            option.value = `${p.name} - ${p.desc}`; 
+            option.textContent = `${p.name} - ${p.desc}`;
+            productNameSelect.appendChild(option);
+        });
+    }
+
+    function readFileAsUrl(file) {
+        return new Promise((resolve, reject) => {
+            if (!file) {
+                resolve(null);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Fungsi untuk memuat testimoni dari localStorage
+    function loadTestimonials() {
+        const storedTestimonials = localStorage.getItem('testimonials');
+        if (storedTestimonials) {
+            TESTIMONIALS = JSON.parse(storedTestimonials);
+        } else {
+            // Jika tidak ada di localStorage, gunakan data default
+            TESTIMONIALS = DEFAULT_TESTIMONIALS;
+        }
+    }
+
+    // Fungsi untuk menyimpan testimoni ke localStorage
+    function saveTestimonials() {
+        localStorage.setItem('testimonials', JSON.stringify(TESTIMONIALS));
+    }
+    
+    function updateProductCount() {
+        productCountEl.textContent = PRODUCTS.length;
+    }
+
+    // EVENT LISTENERS
+    document.getElementById('year').textContent = new Date().getFullYear();
+    searchEl.addEventListener('input', applyFilters);
+
+    profileActions.addEventListener('click', () => {
+        profileActions.classList.toggle('expanded');
+        contactInfo.classList.toggle('expanded');
+    });
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            const tabName = tab.getAttribute('data-tab');
+            produkContent.classList.toggle('hidden', tabName !== 'produk');
+            testimoniContent.classList.toggle('hidden', tabName !== 'testimoni');
+        });
+    });
+
+    // Modal Listeners
+    openInfoModalBtn.addEventListener('click', () => infoModal.classList.remove('hidden'));
+    addTestimonialBtn.addEventListener('click', () => testimonialModal.classList.remove('hidden'));
+
+    closeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const modalId = btn.getAttribute('data-target');
+            document.getElementById(modalId).classList.add('hidden');
+        });
+    });
+
+    testimonialForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const customerName = document.getElementById('customerName').value;
+        const productName = document.getElementById('productName').value;
+        const rating = parseInt(document.getElementById('rating').value);
+        const comment = document.getElementById('comment').value;
+        const testimonialImageFile = document.getElementById('testimonialImage').files[0];
+        const profilePicFile = document.getElementById('customerProfilePic').files[0];
+
+        if (!testimonialImageFile) {
+            alert('Harap upload gambar bukti testimoni.');
+            return;
+        }
+
+        try {
+            const [testimonialImageUrl, profilePicUrl] = await Promise.all([
+                readFileAsUrl(testimonialImageFile),
+                readFileAsUrl(profilePicFile)
+            ]);
+
+            const newTestimonial = {
+                id: 'testi' + Date.now(),
+                userName: customerName,
+                userAvatarUrl: profilePicUrl,
+                date: new Date().toLocaleDateString('id-ID'),
+                rating: rating,
+                productName: productName,
+                comment: comment,
+                imageUrl: testimonialImageUrl
+            };
+
+            TESTIMONIALS.unshift(newTestimonial);
+            saveTestimonials(); // Panggil fungsi ini untuk menyimpan ke localStorage
+            renderTestimonials(TESTIMONIALS);
+            testimonialModal.classList.add('hidden');
+            testimonialForm.reset();
+
+        } catch (error) {
+            console.error('Gagal membaca file:', error);
+            alert('Terjadi kesalahan saat mengupload gambar.');
+        }
+    });
+
+
+    // INITIAL RENDER
+    loadTestimonials(); // Panggil fungsi ini saat halaman dimuat
+    applyFilters();
+    renderTestimonials(TESTIMONIALS);
+    populateProductOptions();
+    updateProductCount();
+  </script>
+</body>
+</html>
